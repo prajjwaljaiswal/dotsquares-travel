@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Added by dotsquares-ai: build output that would otherwise block every run
+.swc/
