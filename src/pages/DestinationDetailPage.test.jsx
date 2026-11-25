@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import DestinationDetailPage from './DestinationDetailPage';
+import { getDestinationBySlug } from '../data/destinations/index';
 
 function renderWithRoute(slug) {
   return render(
@@ -14,30 +15,30 @@ function renderWithRoute(slug) {
 }
 
 describe('DestinationDetailPage', () => {
-  it('renders hero and overview content for a known destination', () => {
-    renderWithRoute('santorini');
+  it('renders hero, overview and packages for a known destination', () => {
+    const bali = getDestinationBySlug('bali');
+    renderWithRoute('bali');
 
-    expect(
-      screen.getByRole('heading', { name: /santorini, greece/i })
-    ).toBeInTheDocument();
-    expect(screen.getByText(/overview/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/volcanic caldera/i)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/sunset views over the caldera from oia village/i)
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: bali.name })).toBeInTheDocument();
+    expect(screen.getByText(bali.tagline)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /overview/i })).toBeInTheDocument();
+    expect(screen.getByText(bali.description)).toBeInTheDocument();
+    expect(screen.getByText(bali.bestTimeToVisit)).toBeInTheDocument();
+
+    const firstPackage = bali.packages[0];
+    expect(screen.getByRole('link', { name: new RegExp(firstPackage.name) })).toHaveAttribute(
+      'href',
+      `/destinations/bali/packages/${firstPackage.slug}`
+    );
   });
 
   it('renders different data when the route param changes', () => {
-    renderWithRoute('kyoto');
+    const kashmir = getDestinationBySlug('kashmir');
+    renderWithRoute('kashmir');
 
-    expect(
-      screen.getByRole('heading', { name: /kyoto, japan/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/fushimi inari shrine/i)
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: kashmir.name })).toBeInTheDocument();
+    expect(screen.getByText(kashmir.tagline)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Bali' })).not.toBeInTheDocument();
   });
 
   it('shows a not found message for an unknown slug', () => {

@@ -1,31 +1,96 @@
 // @vitest-environment node
 import path from 'node:path';
 import { createVitest } from 'vitest/node';
+import type { Vitest } from 'vitest/node';
 
 const root = path.resolve(__dirname, '..');
+const SELF = 'src/testCollection.test.ts';
+const ALL_SRC_TESTS = 'src/**/*.{test,spec}.{js,jsx,ts,tsx}';
 
-// Asks Vitest itself which files `npm test` would collect, so the check follows the real
-// include/exclude resolution in vite.config.ts rather than re-implementing the globs.
-async function collectTestFiles(): Promise<string[]> {
-  const vitest = await createVitest('test', { root, watch: false }, { server: { ws: false } });
+function toRelative(file: string): string {
+  return path.relative(root, file).split(path.sep).join('/');
+}
+
+function isSourceModule(file: string | null): file is string {
+  return !!file && toRelative(file).startsWith('src/') && !/\.(css|svg|png|jpe?g|webp)$/.test(file);
+}
+
+async function withVitest<T>(
+  include: string[] | undefined,
+  run: (vitest: Vitest) => Promise<T>,
+): Promise<T> {
+  const vitest = await createVitest(
+    'test',
+    { root, watch: false, ...(include ? { include } : {}) },
+    { server: { ws: false } },
+  );
   try {
-    const specs = await vitest.globTestFiles();
-    return specs.map(([, file]) => path.relative(root, file).split(path.sep).join('/')).sort();
+    return await run(vitest);
   } finally {
     await vitest.close();
   }
 }
 
+async function globTests(vitest: Vitest): Promise<string[]> {
+  const specs = await vitest.globTestFiles();
+  return specs.map(([, file]) => toRelative(file)).sort();
+}
+
+// Uses Vite's own transform and resolver, so extension order (.js, .ts, .jsx, .tsx) and
+// file-over-directory resolution match exactly what the dev server and build do.
+async function directSourceImports(vitest: Vitest, file: string): Promise<string[]> {
+  const url = `/${file}`;
+  try {
+    await vitest.server.transformRequest(url);
+  } catch {
+    // A module whose imports cannot be resolved is not part of the running app.
+    return [];
+  }
+  const node = await vitest.server.moduleGraph.getModuleByUrl(url);
+  return [...(node?.importedModules ?? [])]
+    .map((imported) => imported.file)
+    .filter(isSourceModule)
+    .map(toRelative);
+}
+
+async function liveModules(vitest: Vitest): Promise<Set<string>> {
+  const live = new Set<string>();
+  const queue = ['src/main.tsx'];
+  while (queue.length > 0) {
+    const file = queue.pop() as string;
+    if (live.has(file)) continue;
+    live.add(file);
+    queue.push(...(await directSourceImports(vitest, file)));
+  }
+  return live;
+}
+
 describe('test collection', () => {
   let collected: string[];
+  let live: Set<string>;
+  let liveTests: string[];
 
   beforeAll(async () => {
-    collected = await collectTestFiles();
-  }, 30_000);
+    collected = await withVitest(undefined, globTests);
+    ({ live, liveTests } = await withVitest([ALL_SRC_TESTS], async (vitest) => {
+      const liveSet = await liveModules(vitest);
+      const candidates = await globTests(vitest);
+      const matching: string[] = [];
+      for (const file of candidates) {
+        const imports = await directSourceImports(vitest, file);
+        if (imports.some((imported) => liveSet.has(imported))) matching.push(file);
+      }
+      return { live: liveSet, liveTests: matching };
+    }));
+  }, 60_000);
 
-  it('collects live tests under src/', () => {
-    expect(collected).toContain('src/App.test.jsx');
-    expect(collected).toContain('src/testCollection.test.ts');
+  it('reaches the live route table from the entry point', () => {
+    expect(live).toContain('src/App.jsx');
+    expect(live).not.toContain('src/App.tsx');
+  });
+
+  it('collects exactly the tests that import a module the live app reaches', () => {
+    expect(collected.filter((file) => file !== SELF)).toEqual(liveTests);
   });
 
   it('collects only files under src/', () => {

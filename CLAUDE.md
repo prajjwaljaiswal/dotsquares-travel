@@ -48,6 +48,8 @@ Within the live `src/` tree itself, many modules exist in duplicate: e.g. `src/p
 
 ### Testing
 
+**Current state (overrides the paragraph below):** `vite.config.ts` `test.include` is an explicit allowlist of tests that directly import a module reachable from `src/main.tsx` → `src/App.jsx`; `src/testCollection.test.ts` fails if a new live-tree test isn't added to that list (or a listed one stops importing live code). Note Vite resolves `.jsx` before `.tsx`, so `App.jsx` (not `App.tsx`) is live, and a bare `./X` import in a `.test.tsx` hits `X.jsx` — import `./X.tsx` explicitly when a test targets the `.tsx` twin.
+
 `npm test` runs vitest over the *entire* repo (not just `src/`), so it also collects tests under the unused `app/`, `src/app/`, `components/`, and legacy `js/*.test.js` trees. The suite currently has a large number of pre-existing failures (roughly a third of test files) concentrated in those dead/duplicate trees and in orphaned `src/` modules that were never wired into `App.tsx` (e.g. `src/store/search`, several `src/components/*` variants). Don't treat pre-existing failures outside the file(s) you touched as regressions you caused — confirm a test belongs to the live `src/App.tsx` tree before investigating it as a bug.
 
 Test environment is jsdom, set up via `src/setupTests.ts` (configured in `vite.config.ts`), using `@testing-library/react` + `@testing-library/jest-dom`. `jest.config.js`/`jest.setup.js` exist only for the unused root Next.js tree and aren't part of the `npm test` path.

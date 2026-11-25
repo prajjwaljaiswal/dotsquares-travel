@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import DestinationHero from './DestinationHero';
+import DestinationHero from './DestinationHero.tsx';
 import { destinations } from '../data/destinations';
 
 describe('DestinationHero', () => {

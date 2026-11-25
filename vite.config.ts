@@ -30,9 +30,20 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/setupTests.ts',
-    // Only the Vite app under src/ is live; src/app/ is a nested Next-style tree Vite never
-    // serves, and the root app/, components/, lib/ and js/ trees are dead rebuilds.
-    include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+    // Only tests that import a module reachable from src/main.tsx -> src/App.jsx are collected,
+    // so a red run means the shipped app is broken. The many unrouted or duplicate modules in
+    // src/ (and the dead root app/, components/, lib/, js/ trees) are deliberately left out.
+    // src/testCollection.test.ts fails if this list drifts from the live import graph.
+    include: [
+      'src/testCollection.test.ts',
+      'src/components/DestinationHero.test.jsx',
+      'src/components/Footer.test.jsx',
+      'src/components/Header.test.jsx',
+      'src/components/Header.test.tsx',
+      'src/pages/DestinationDetailPage.test.jsx',
+      'src/pages/ExplorePage.test.jsx',
+      'src/pages/NotFoundPage.test.jsx',
+    ],
     exclude: [...configDefaults.exclude, 'src/app/**'],
   },
 })

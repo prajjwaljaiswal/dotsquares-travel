@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import ExplorePage from './ExplorePage'
+import ExplorePage from './ExplorePage.tsx'
 
 describe('ExplorePage', () => {
   it('renders a summary based on query params', () => {

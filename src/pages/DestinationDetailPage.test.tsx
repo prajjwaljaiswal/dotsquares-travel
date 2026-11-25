@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import DestinationDetailPage from './DestinationDetailPage';
+import DestinationDetailPage from './DestinationDetailPage.tsx';
 
 describe('DestinationDetailPage', () => {
   it('renders the destination name as the title', () => {
