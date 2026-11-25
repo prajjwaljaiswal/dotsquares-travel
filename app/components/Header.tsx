@@ -58,7 +58,11 @@ export default function Header() {
   }, [isMenuOpen]);
 
   return (
-    <header data-testid="section-header">
+    <header data-testid="section-header" style={{
+      display: 'flex',
+      padding: '24px',
+      justifyContent: 'space-between'
+    }}>
       <div
         className="container"
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', position: 'relative' }}

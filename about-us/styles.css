@@ -34,6 +34,7 @@ a {
   background-color: #0f4c81;
   color: #ffffff;
   padding: 16px 0;
+
 }
 
 .site-header .container {
@@ -41,6 +42,9 @@ a {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
+    display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .logo {

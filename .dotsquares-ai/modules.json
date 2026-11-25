@@ -1,0 +1,8 @@
+{"modules": [
+  {"name": "Header & Navigation", "description": "Site header shown on every page: logo link, Home/Explore/About/Contact nav links with active state, Contact CTA button, mobile menu toggle, scrolled-header styling, and behaviour of unknown URLs (no catch-all route)."},
+  {"name": "Home", "description": "Landing page at / : hero heading and intro text plus the Popular Destinations card grid, including where each destination card links to (/destinations/:id)."},
+  {"name": "Explore", "description": "Explore Destinations page at /explore (static heading and intro copy)."},
+  {"name": "Destination Detail Gallery", "description": "Page at /destination with the destination photo gallery: thumbnail grid, lightbox open/close, next/previous navigation and keyboard (Escape/arrow) handling."},
+  {"name": "About", "description": "About Us page at /about (static heading and description)."},
+  {"name": "Contact", "description": "Contact Us page at /contact (static heading and intro copy; no form is rendered), reached from the nav link and the header CTA."}
+]}

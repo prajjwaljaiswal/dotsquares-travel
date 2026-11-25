@@ -29,7 +29,7 @@ function Header() {
 
   return (
     <header className={`site-header ${isScrolled ? 'site-header--scrolled' : ''}`}>
-      <div className="site-header__inner">
+      <div className="site-header__inner" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: "24px"}}>
         <NavLink to="/" className="site-header__logo" onClick={closeMenu}>
           <span className="site-header__logo-mark" aria-hidden="true">
             DT
