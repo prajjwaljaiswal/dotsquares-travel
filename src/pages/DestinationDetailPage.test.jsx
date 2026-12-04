@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import DestinationDetailPage from './DestinationDetailPage';
+import DestinationDetailPage from './DestinationDetailPage.jsx';
 import { getDestinationBySlug } from '../data/destinations/index';
 
 function renderWithRoute(slug) {

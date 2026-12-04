@@ -36,6 +36,7 @@ export default defineConfig({
     // src/testCollection.test.ts fails if this list drifts from the live import graph.
     include: [
       'src/testCollection.test.ts',
+      'src/App.test.jsx',
       'src/components/DestinationHero.test.jsx',
       'src/components/Footer.test.jsx',
       'src/components/Header.test.jsx',

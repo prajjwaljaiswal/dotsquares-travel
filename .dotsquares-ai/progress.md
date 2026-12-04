@@ -11,3 +11,8 @@
 - Fixed tests that were wrong: ExplorePage.test.jsx and DestinationDetailPage.test.jsx were stale since 46c9501 (old demo data and UI), so I rewrote them against the live pages. Header.test.tsx clicked outside act, so it now uses fireEvent.click. The DestinationHero/ExplorePage/DestinationDetailPage `.test.tsx` files were written for the `.tsx` twins, so their imports now name the `.tsx` file explicitly. They are no longer collected.
 - Added devDependency @testing-library/user-event (Header.test.jsx imported it, but it was not installed).
 - About 65 test files for unrouted or duplicate modules in src/ are no longer collected. Fixing or deleting them belongs to the later dedupe stories.
+
+## 2026-12-04 — Implementer — R001 Header / DestinationDetailPage / App tests on the live tree
+- Header.test.jsx (4) and DestinationDetailPage.test.jsx (3) already passed. DestinationDetailPage.test.jsx and Header.test.tsx now import the `.jsx` file explicitly, so they cannot drift to the `.tsx` twins.
+- Rewrote src/App.test.jsx to render src/App.jsx (it used AppLegacy.jsx). It covers every live route, the Layout header/footer and the catch-all 404. Added it to vite.config.ts `test.include`; the testCollection guard now requires it.
+- npm test: 9 files, 42 tests, all green.

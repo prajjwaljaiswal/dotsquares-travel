@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import Header from './Header'
+import Header from './Header.jsx'
 
 describe('Header', () => {
   it('renders the logo, primary nav links, and CTA button', () => {
