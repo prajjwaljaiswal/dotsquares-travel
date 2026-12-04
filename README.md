@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-The showcase route lives at `src/App.tsx` and mounts via `src/main.tsx`.
+The route table lives at `src/App.jsx` and mounts via `src/main.tsx`.
 
 ## Supporting Pages
 
@@ -172,9 +172,9 @@ function AboutUsPage() {
 ```
 
 This feature assumes a React application setup (React, `prop-types`, and a testing stack
-including Jest + React Testing Library with `jest-dom`). Ensure the following dependencies are
+including Vitest + React Testing Library with `jest-dom`). Ensure the following dependencies are
 present in `package.json`: `react`, `react-dom`, `prop-types`, `@testing-library/react`,
-`@testing-library/jest-dom`, and `jest`.
+`@testing-library/jest-dom`, and `vitest`.
 
 ## About Us Page
 
@@ -215,9 +215,6 @@ comments (`PLACEHOLDER COMPONENT`).
   integrated, only the internals of `MapContainer` need to change —
   consuming pages (e.g., `DestinationDetailPage`) will not need to be
   updated since the props contract stays the same.
-
-See `src/pages/DestinationDetailPage/DestinationDetailPage.tsx` for usage of
-the map section within the destination detail page.
 
 ## Getting Started
 
