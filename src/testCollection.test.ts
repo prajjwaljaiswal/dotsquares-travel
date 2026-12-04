@@ -1,4 +1,5 @@
 // @vitest-environment node
+import fs from 'node:fs';
 import path from 'node:path';
 import { createVitest } from 'vitest/node';
 import type { Vitest } from 'vitest/node';
@@ -6,6 +7,22 @@ import type { Vitest } from 'vitest/node';
 const root = path.resolve(__dirname, '..');
 const SELF = 'src/testCollection.test.ts';
 const ALL_SRC_TESTS = 'src/**/*.{test,spec}.{js,jsx,ts,tsx}';
+const SCRIPT_EXTENSIONS = ['.js', '.jsx', '.ts', '.tsx'];
+const REMOVED_PATHS = [
+  'src/App.tsx',
+  'src/AppLegacy.jsx',
+  'src/main.jsx',
+  'src/routes',
+  'src/app',
+  'app',
+  'pages',
+  'components',
+  'lib',
+  'next.config.js',
+  'jest.config.js',
+  'babel.config.js',
+  '.eslintrc.json',
+];
 
 function toRelative(file: string): string {
   return path.relative(root, file).split(path.sep).join('/');
@@ -97,11 +114,26 @@ describe('test collection', () => {
     expect(collected.filter((file) => !file.startsWith('src/'))).toEqual([]);
   });
 
-  it('skips the nested src/app/ tree', () => {
-    expect(collected.filter((file) => file.startsWith('src/app/'))).toEqual([]);
+  it('skips the legacy static js/ tests', () => {
+    expect(collected.filter((file) => file.startsWith('js/'))).toEqual([]);
   });
 
-  it.each(['app/', 'components/', 'js/', 'lib/'])('skips the dead root %s tree', (tree) => {
-    expect(collected.filter((file) => file.startsWith(tree))).toEqual([]);
+  it('leaves no same-named twin beside a live module', () => {
+    const twins = [...live]
+      .filter((file) => /\.(js|jsx|ts|tsx)$/.test(file))
+      .flatMap((file) => {
+        const stem = file.replace(/\.(js|jsx|ts|tsx)$/, '');
+        return [...SCRIPT_EXTENSIONS.map((ext) => `${stem}${ext}`), `${stem}/`];
+      })
+      .filter((candidate) => !live.has(candidate) && fs.existsSync(path.join(root, candidate)));
+    expect(twins).toEqual([]);
+  });
+});
+
+// The superseded Next.js projects and route tables were deleted once the live graph showed
+// nothing in src/main.tsx's import chain reaches them; this stops them being re-added.
+describe('removed parallel trees', () => {
+  it.each(REMOVED_PATHS)('%s is gone', (removed) => {
+    expect(fs.existsSync(path.join(root, removed))).toBe(false);
   });
 });
